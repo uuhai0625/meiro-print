@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<script>
+  (function() {
+    var GA_ID = 'G-M65HKTD92Y';
+    var isLocalDev = ['localhost', '127.0.0.1', ''].includes(location.hostname);
+    if (isLocalDev) return;
+    try { if (/[?&]no_ga=0/.test(location.search)) localStorage.removeItem('no_ga'); if (/[?&]no_ga=1/.test(location.search)) localStorage.setItem('no_ga', '1'); if (localStorage.getItem('no_ga') === '1') return; } catch (e) {}
+    var gaQ = new URLSearchParams(location.search); if (gaQ.get('obs') === '1' || gaQ.get('panel') === '1' || gaQ.get('no_ga') === '1') return;
+    var s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID;
+    document.head.appendChild(s);
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){ dataLayer.push(arguments); }
+    gtag('js', new Date());
+    gtag('config', GA_ID);
+    document.addEventListener('click', function(e) {
+      var a = e.target && e.target.closest ? e.target.closest('a[href*="booth.pm"]:not([href*="/search"])') : null;
+      if (!a) return;
+      gtag('event', 'booth_click', { link_url: a.href, link_id: a.id || '', link_text: (a.textContent || '').trim().slice(0, 40) });
+    });
+  })();
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="迷路のプリントを無料で自動作成。マスの数を選ぶだけで、毎回ちがう迷路と答えがA4で印刷できます。ハートやねこの形の迷路、正しい道をぬると絵が出てくる迷路も。登録不要・スマホでも使えます。">
+<link rel="canonical" href="https://uuhai0625.github.io/meiro-print/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:title" content="迷路プリントメーカー|迷路を無料で作成・印刷、ぬると絵が出る塗り絵迷路も">
+<meta property="og:description" content="迷路のプリントを無料で自動作成。マスの数を選ぶだけで、毎回ちがう迷路と答えがA4で印刷できます。ハートやねこの形の迷路、正しい道をぬると絵が出てくる迷路も。登録不要・スマホでも使えます。">
+<meta property="og:url" content="https://uuhai0625.github.io/meiro-print/">
+<meta property="og:image" content="https://uuhai0625.github.io/meiro-print/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<title>迷路プリントメーカー|迷路を無料で作成・印刷、ぬると絵が出る塗り絵迷路も</title>
+<style>
+  :root {
+    --bg: #f3f7f3;
+    --panel: #ffffff;
+    --border: #d9deea;
+    --field-border: #5f6780;
+    --text: #20222c;
+    --muted: #525a6e;
+    --accent: #2f7048;
+    --accent-dark: #1d4a30;
+    --soft: #e6f3ea;
+    --ng: #b3261e;
+    --locked: #b9c3d8;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif; background: var(--bg); color: var(--text); line-height: 1.7; }
+  header { background: var(--accent-dark); color: #fff; padding: 24px 20px 18px; text-align: center; }
+  header h1 { margin: 0 0 6px; font-size: 1.35rem; }
+  header p { margin: 0; font-size: .9rem; }
+  main { max-width: 1180px; margin: 0 auto; padding: 22px 16px 50px; }
+  main > * { min-width: 0; }
+  .layout { display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); grid-template-areas: "img pv" "set pv" "edit pv" "out pv"; column-gap: 18px; align-items: start; }
+  .layout > * { min-width: 0; }
+  #img-card { grid-area: img; } #set-card { grid-area: set; } #edit-card { grid-area: edit; } #out-card { grid-area: out; }
+  #pv-card { grid-area: pv; position: sticky; top: 12px; }
+  section.card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; margin-bottom: 18px; }
+  section.card h2 { margin: 0 0 6px; font-size: 1.05rem; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .desc { color: var(--muted); font-size: .84rem; margin: 0 0 12px; }
+  .fine { color: var(--muted); font-size: .8rem; margin: 8px 0 0; }
+  .badge { display: inline-block; font-size: .7rem; padding: 2px 8px; border-radius: 999px; background: #fff1cc; color: #7a5600; font-weight: bold; }
+  .hidden { display: none !important; }
+  label.field, div.field { display: block; margin-bottom: 12px; }
+  .lbl { font-size: .85rem; font-weight: bold; display: block; }
+  .hint { font-size: .78rem; color: var(--muted); font-weight: normal; display: block; margin-top: 2px; }
+  select, input[type=number] { margin-top: 5px; min-height: 44px; border: 1px solid var(--field-border); border-radius: 8px; font-size: 1rem; font-family: inherit; background: #fff; color: var(--text); width: 100%; padding: 8px 10px; }
+  input[type=range] { width: 100%; min-height: 36px; accent-color: var(--accent); }
+  .chk { display: flex; gap: 8px; align-items: flex-start; font-size: .86rem; margin: 6px 0 10px; cursor: pointer; }
+  .chk input { width: 20px; height: 20px; margin-top: 3px; accent-color: var(--accent); flex: none; }
+  .seg { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .seg label { min-height: 44px; display: flex; align-items: center; gap: 6px; border: 1px solid var(--field-border); border-radius: 8px; padding: 6px 12px; font-size: .86rem; cursor: pointer; background: #fff; }
+  .seg label.on { border-color: var(--accent); background: var(--soft); font-weight: bold; }
+  .seg label:focus-within { outline: 2px solid var(--accent); outline-offset: 1px; }
+  fieldset.plain { border: none; padding: 0; margin: 0 0 12px; min-width: 0; }
+  fieldset.plain legend { font-size: .85rem; font-weight: bold; padding: 0; margin-bottom: 5px; }
+  .row2 { display: flex; gap: 12px; }
+  .row2 > * { flex: 1; min-width: 0; }
+  .drop { display: block; position: relative; border: 2px dashed var(--locked); border-radius: 12px; padding: 22px 14px; text-align: center; background: #fafbfe; cursor: pointer; }
+  .drop.over { border-color: var(--accent); background: var(--soft); }
+  .drop input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+  .drop:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .btn-row { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  .btn { min-height: 44px; padding: 9px 16px; border-radius: 8px; font-size: .88rem; cursor: pointer; border: 1px solid var(--field-border); background: #fff; color: var(--text); font-family: inherit; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: bold; }
+  .btn.small { min-height: 40px; padding: 6px 12px; font-size: .82rem; }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+  .btn:focus-visible, a:focus-visible, .pal button:focus-visible, select:focus-visible, input[type=range]:focus-visible { outline: 2px solid var(--accent-dark); outline-offset: 2px; }
+  .status { font-size: .82rem; color: var(--muted); margin-top: 6px; min-height: 1.2em; }
+  .status.err { color: var(--ng); font-weight: bold; }
+  .pv-wrap { border: 1px solid var(--border); border-radius: 8px; background: #e4e8f1; overflow: auto; max-height: max(320px, calc(100vh - 300px)); }
+  .pv-empty { padding: 40px 16px; text-align: center; color: var(--muted); font-weight: bold; margin: 0; }
+  .mode-note { font-size: .82rem; margin: 0 0 6px; color: var(--accent-dark); font-weight: bold; min-height: 1.2em; }
+  .pv-wrap canvas { display: block; margin: 0 auto; }
+  .pv-wrap canvas.paint { cursor: crosshair; touch-action: none; }
+  .sum { font-size: .86rem; margin: 0 0 8px; font-weight: bold; color: var(--accent-dark); }
+  .pal { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; margin-top: 8px; }
+  .pal button { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 4px 8px; border: 1px solid var(--border); border-radius: 8px; background: #fff; cursor: pointer; font-family: inherit; font-size: .8rem; text-align: left; color: var(--text); }
+  .pal button.on { border: 2px solid var(--accent); background: var(--soft); }
+  .sw { width: 26px; height: 26px; border-radius: 4px; border: 1px solid rgba(0,0,0,.25); display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: .85rem; flex: none; }
+  table.list { border-collapse: collapse; width: 100%; font-size: .84rem; }
+  table.list th { white-space: nowrap; }
+  table.list th, table.list td { border-bottom: 1px solid var(--border); padding: 6px 6px; text-align: left; vertical-align: middle; }
+  table.list td.num { text-align: right; white-space: nowrap; }
+  table.list select { min-height: 40px; margin: 0; padding: 4px 6px; font-size: .84rem; }
+  .list-wrap { overflow-x: auto; }
+  .guide { font-size: .88rem; }
+  .guide h3 { font-size: .95rem; margin: 14px 0 4px; }
+  .guide ul, .guide ol { padding-left: 1.3em; margin: 6px 0; }
+  .guide li { margin: 4px 0; }
+  .guide table { border-collapse: collapse; font-size: .84rem; margin: 6px 0; }
+  .guide th, .guide td { border: 1px solid var(--border); padding: 4px 8px; text-align: left; }
+  .locked-panel { border: 1px dashed var(--locked); border-radius: 10px; padding: 16px; text-align: center; color: var(--muted); background: #fafbfe; }
+  .locked-panel .lead { color: var(--text); font-weight: bold; }
+  .locked-panel .feat-list { text-align: left; max-width: 620px; margin: 10px auto; font-size: .85rem; padding-left: 1.2em; }
+  .buy-btn { display: inline-block; margin-top: 8px; background: var(--accent-dark); color: #fff; font-weight: bold; padding: 11px 22px; border-radius: 999px; text-decoration: none; font-size: .9rem; }
+  footer { max-width: 1180px; margin: 0 auto; padding: 0 16px 40px; font-size: .8rem; color: var(--muted); }
+  footer a { color: var(--muted); }
+  #printArea { display: none; }
+  @media (max-width: 860px) {
+    .layout { grid-template-columns: minmax(0, 1fr); grid-template-areas: "img" "set" "pv" "edit" "out"; }
+    #pv-card { position: static; }
+    .pv-wrap { max-height: 60vh; }
+  }
+  @media (max-width: 600px) {
+    .row2 { flex-direction: column; gap: 0; }
+    section.card { padding: 16px 12px; }
+  }
+  @media print {
+    @page { size: A4 portrait; margin: 8mm; }
+    body.printing > * { display: none !important; }
+    body.printing > #printArea { display: block !important; }
+    #printArea img { display: block; width: 194mm; height: 275mm; page-break-after: always; break-after: page; }
+    #printArea img:last-child { page-break-after: auto; break-after: auto; }
+  }
+  .cols { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 4px 10px; margin-top: 8px; }
+  .cols label { display: flex; align-items: center; gap: 6px; min-height: 36px; font-size: .8rem; cursor: pointer; }
+  .cols input { width: 18px; height: 18px; accent-color: var(--accent); flex: none; }
+  .cols i { width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgba(0,0,0,.35); flex: none; }
+  .btn:focus-within { outline: 2px solid var(--accent-dark); outline-offset: 2px; }
+  .pv-wrap canvas:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+  details.box { border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; margin-bottom: 12px; }
+  details.box summary { cursor: pointer; font-size: .86rem; font-weight: bold; min-height: 32px; display: list-item; }
+  .warn { font-size: .84rem; background: #fff6dc; border: 1px solid #e2c56a; border-radius: 8px; padding: 8px 12px; margin: 0 0 8px; color: #5b4300; }
+  input[type=color] { width: 52px; height: 44px; padding: 2px; border: 1px solid var(--field-border); border-radius: 8px; background: #fff; }
+  input[type=text] { min-height: 44px; border: 1px solid var(--field-border); border-radius: 8px; font-size: 1rem; font-family: inherit; padding: 8px 10px; min-width: 0; width: 100%; margin-top: 5px; }
+  textarea { width: 100%; min-height: 84px; margin-top: 5px; border: 1px solid var(--field-border); border-radius: 8px; font-size: 1rem; font-family: inherit; padding: 8px 10px; color: var(--text); }
+  .pv-wrap canvas { max-width: 100%; height: auto; }
+  @media (min-width: 861px) { .pv-wrap canvas { max-height: calc(100vh - 230px); width: auto; } .pv-wrap { max-height: none; } }
+  .sum.err { color: var(--ng); }
+  .ba { display: flex; gap: 10px; flex-wrap: wrap; margin: 10px 0; } .ba figure { margin: 0; flex: 1 1 220px; max-width: 340px; } .ba img { width: 100%; height: auto; border: 1px solid var(--border); border-radius: 6px; } .ba figcaption { font-size: .82rem; text-align: center; }
+</style>
+<!--ANSHIN_CSS_START--><style>:root{--anshin-w:1148px;--anshin-pad:16px}.anshin-strip,.anshin{box-sizing:border-box;width:min(var(--anshin-w),calc(100% - 2 * var(--anshin-pad)));margin-left:auto;margin-right:auto}.anshin-strip{list-style:none;margin-top:10px;margin-bottom:0;padding:0;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;font-size:.8rem;line-height:1.5}.anshin-strip li{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border:1px solid rgba(20,120,90,.45);border-radius:999px;background:rgba(20,120,90,.07)}.anshin-strip li.anshin-more{border:0;background:none;padding:3px 2px}.anshin-strip a,.anshin a{color:inherit}.anshin{margin-top:18px;margin-bottom:18px;padding:14px 18px;border:1px solid rgba(20,120,90,.45);border-radius:10px;background:rgba(20,120,90,.05);font-size:.86rem;line-height:1.7}.anshin h2{font-size:1rem;margin:0 0 6px}.anshin p{margin:0 0 6px}.anshin ul{margin:0;padding-left:1.2em}.anshin li{margin:3px 0}.anshin details{margin-top:6px}.anshin summary{cursor:pointer;font-weight:bold}.anshin .anshin-meta{margin:8px 0 0;font-size:.8rem;opacity:.85}@media print{.anshin,.anshin-strip{display:none!important}}</style><!--ANSHIN_CSS_END-->
+<!--UPSELL_CSS_START--><style>.upsell-top{box-sizing:border-box;width:min(var(--anshin-w,880px),calc(100% - 2 * var(--anshin-pad,16px)));margin:12px auto 0;font-size:.85rem;line-height:1.6}.upsell-top a{color:inherit}.upsell-assure{list-style:none;margin:12px 0 10px;padding:0;display:flex;flex-wrap:wrap;gap:6px 8px;font-size:.8rem;line-height:1.5}.upsell-assure li{padding:3px 10px;border:1px solid rgba(20,120,90,.45);border-radius:12px;background:rgba(20,120,90,.06)}.upsell-terms{margin:8px 0 0;font-size:.78rem;line-height:1.6;opacity:.85}.upsell-toast{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:9999;box-sizing:border-box;width:min(520px,calc(100% - 24px));padding:14px 56px 14px 16px;border-radius:12px;background:#fff;color:#222;border:1px solid #c9c2d6;box-shadow:0 6px 24px rgba(0,0,0,.18);font-size:.88rem;line-height:1.6}.upsell-toast p{margin:0 0 6px;font-weight:bold}.upsell-toast ul{margin:0 0 10px;padding-left:1.2em}.upsell-toast li{margin:2px 0}.upsell-toast .upsell-note{display:block;margin-top:6px;font-size:.75rem;color:#555}.upsell-toast .upsell-go{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:8px;background:#c9283e;color:#fff;font-weight:bold;text-decoration:none}.upsell-toast.upsell-calm .upsell-go{background:#3f4a63}.upsell-toast .upsell-go:focus-visible,.upsell-toast .upsell-x:focus-visible{outline:3px solid #2560c4;outline-offset:2px}.upsell-toast .upsell-x{position:absolute;top:4px;right:4px;width:44px;height:44px;border:0;border-radius:8px;background:transparent;color:#555;font-size:1.3rem;line-height:1;cursor:pointer}.upsell-inline{white-space:nowrap;color:inherit;text-decoration:underline;text-underline-offset:2px}@media print{.upsell-top,.upsell-assure,.upsell-terms,.upsell-toast,.upsell-inline{display:none!important}}</style><!--UPSELL_CSS_END-->
+<!--JSONLD_START--><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"迷路プリントメーカー(迷路を自動作成・答えつき)","url":"https://uuhai0625.github.io/meiro-print/","description":"迷路のプリントを無料で自動作成。マスの数を選ぶだけで、毎回ちがう迷路と答えがA4で印刷できます。ハートやねこの形の迷路、正しい道をぬると絵が出てくる迷路も。登録不要・スマホでも使えます。","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","inLanguage":"ja","offers":{"@type":"Offer","price":"0","priceCurrency":"JPY"},"author":{"@type":"Person","name":"uuhai0625","url":"https://uuhai0625.github.io/"}}</script><!--JSONLD_END-->
+</head>
+<body>
+
+<header>
+  <h1>迷路プリントメーカー(迷路を自動作成・答えつき)</h1>
+  <p>マスの数を選ぶだけで、迷路のプリントを自動で作ります。ハートやねこの形の迷路と、正しい道をぬると絵が出てくる迷路も。登録不要・スマホでも使えます</p>
+</header>
+<!--ANSHIN_STRIP_START-->
+<ul class="anshin-strip" aria-label="データの扱い">
+  <li><span aria-hidden="true">✓</span> 入力内容はこの端末の中だけで処理</li>
+  <li><span aria-hidden="true">✓</span> 登録・ログイン不要</li>
+  <li><span aria-hidden="true">✓</span> 仕組みを公開中</li>
+  <li class="anshin-more"><a href="#anshin">データの扱いをくわしく</a></li>
+</ul>
+<!--ANSHIN_STRIP_END-->
+<!--UPSELL_TOP_START--><p class="upsell-top no-print" id="upsellTop">このページは無料のまま使えます。機能を増やしたい方は <a href="#pro-section">買い切り版(¥300・1回払い)<span aria-hidden="true"> ↓</span></a></p><!--UPSELL_TOP_END-->
+
+<main>
+<div class="layout">
+
+  <section class="card" id="img-card">
+    <h2>① 迷路の種類</h2>
+    <fieldset class="plain"><legend>種類</legend>
+      <div class="seg" id="kindSeg">
+        <label><input type="radio" name="kind" value="rect"> 四角い迷路</label>
+        <label><input type="radio" name="kind" value="shape"> 形の迷路</label>
+        <label><input type="radio" name="kind" value="reveal" checked> ぬると絵が出る迷路</label>
+      </div>
+    </fieldset>
+    <p class="desc" id="kindNote"></p>
+    <label class="field" id="ratioF"><span class="lbl">縦と横</span>
+      <select id="inRatio"><option value="tall" selected>縦長(A4いっぱい)</option><option value="sq">正方形</option></select></label>
+    <label class="field" id="figF"><span class="lbl">絵・形</span>
+      <select id="inFig">
+        <option value="heart" selected>ハート</option><option value="cat">ねこ</option><option value="circle">まる</option>
+        
+      </select></label>
+    
+  </section>
+
+  <section class="card" id="set-card">
+    <h2>② むずかしさ</h2>
+    <label class="field"><span class="lbl">横のマスの数: <span id="wVal"></span></span>
+      <input type="range" id="inW" min="20" max="40" step="2" value="30"><span class="hint" id="wHint"></span></label>
+    <div class="btn-row" style="margin-top:0;" id="lvRow"><button type="button" class="btn small" data-l="0">やさしい</button><button type="button" class="btn small" data-l="1">ふつう</button><button type="button" class="btn small" data-l="2">むずかしい</button></div>
+    <div class="btn-row"><button type="button" class="btn primary" id="newBtn">別の迷路にする</button></div>
+  </section>
+
+  <section class="card" id="edit-card">
+    <h2>③ プリントの文字</h2>
+    <label class="field"><span class="lbl">題名(20字まで・なくてもよい)</span><input type="text" id="inTitle" maxlength="20" value="めいろ"></label>
+    <div class="row2">
+      <label class="field"><span class="lbl">入口(6字まで)</span><input type="text" id="inS" maxlength="40" value="スタート"></label>
+      <label class="field"><span class="lbl">出口(6字まで)</span><input type="text" id="inG" maxlength="40" value="ゴール"></label>
+    </div>
+    <p class="fine" style="margin-top:-4px;">入口と出口には、絵文字も入れられます(例: 🐶 と 🦴)。</p>
+    <label class="field" id="howF"><span class="lbl">遊び方の文(40字まで・消してもよい)</span><input type="text" id="inHow" maxlength="40" value="スタートからゴールまでの みちを ぜんぶ ぬってね。いきどまりは ぬらないよ"></label>
+    <label class="chk"><input type="checkbox" id="inName" checked> <span>名前を書く欄をつける</span></label>
+  </section>
+
+  <section class="card" id="out-card">
+    <h2>④ 印刷・保存</h2>
+    
+    <label class="field"><span class="lbl">答えのページ</span><select id="inAns">
+      
+      <option value="1">1ページに1問</option><option value="0">つけない</option></select></label>
+    <div class="btn-row" style="margin-top:0;">
+      <button type="button" class="btn primary" id="printBtn">印刷する(A4)</button>
+      <button type="button" class="btn" id="pngBtn">問題を画像で保存</button>
+      <button type="button" class="btn" id="ansBtn">答えを画像で保存</button>
+    </div>
+    <p class="fine" id="printNote"></p>
+    <div class="status" id="outSt" role="status"></div>
+  </section>
+
+  <section class="card" id="pv-card">
+    <h2>見本</h2>
+    <p class="sum" id="sum" role="status"></p>
+    <label class="chk"><input type="checkbox" id="inShow"> <span>答えを見る</span></label>
+    <div class="pv-wrap"><canvas id="cv" width="970" height="1375" role="img" aria-label="迷路プリントの見本"></canvas></div>
+  </section>
+
+</div>
+
+  <section class="card" id="pro-section">
+    <h2>名前や好きな絵が出てくる迷路 <span class="badge">買い切り版 ¥300(税込)</span></h2>
+    <div class="locked-panel">
+      <p class="lead">「おめでとう」や名前が出てくる迷路を、何枚も作りたい人に。1回払いで、ネットなしで使えます。</p>
+      <div class="ba" id="ba"></div>
+      <p>このページの機能は無料でそのまま使えます。買い切り版(ダウンロード購入)では、次の機能が増えます:</p>
+      <ul class="feat-list">
+        <li><strong>自分の文字が出てくる迷路</strong>: 1行6字・4行まで。1行を2〜3字にして、画数の少ない字にすると読みやすく出ます(文字と文字をつなぐ道にも色がつきます)</li>
+        <li><strong>ちがう迷路を30枚まで一度に印刷</strong>: 答えは1ページに4問ずつまとめられます(無料版は1枚ずつ)</li>
+        <li><strong>絵と形が12種に</strong>: 星・うさぎ・さかな・くるま・家・クリスマスツリー・おばけ・王冠・花を追加(無料版は3種)</li>
+        <li><strong>自分の画像からも作れる</strong>: シルエットやロゴなど、白黒のはっきりした絵が向いています</li>
+        <li><strong>もっと細かい迷路</strong>: 横80マス、絵が出る迷路は横100マスまで。用紙はA4のままなので、道の幅は2〜3mmになります(細いペンで大人向け)</li>
+        <li><strong>プリントにツール名が入りません</strong></li>
+      </ul>
+      <p class="fine">※パソコンで使うHTMLファイルです。スマホでの動作は確かめていません。</p>
+<!--UPSELL_ASSURE_START--><ul class="upsell-assure" aria-label="買い切り版について"><li>¥300(税込)の1回払い・月額なし</li><li>パソコン向けのHTMLファイル(スマホでは開けない機種あり)</li><li>ネットにつながっていなくても動く</li><li>BOOTHで購入(クレジットカード・楽天ペイは手数料なし、コンビニ・銀行払いは別途手数料)</li></ul><!--UPSELL_ASSURE_END-->
+      <a class="buy-btn" href="https://uuhai0625.booth.pm/items/9481125" id="buyLink" target="_blank" rel="noopener">パソコン用の買い切り版を見る(BOOTH・新しいタブ)</a><!--UPSELL_TERMS_START--><p class="upsell-terms">販売者の情報・返品などの販売条件は、BOOTHの商品ページでご確認ください。BOOTHでの購入にはpixivのアカウントが必要です。</p><!--UPSELL_TERMS_END-->
+    </div>
+  </section>
+
+  <section class="card guide" id="guide">
+    <h2>迷路プリントの作り方</h2>
+    <ol>
+      <li>①で種類を選びます。はじめての子には「四角い迷路」の「やさしい」が分かりやすいです。</li>
+      <li>②でマスの数を決めます。多いほど道が細く、むずかしくなります。</li>
+      <li>気に入らなければ「別の迷路にする」を押します。毎回ちがう迷路になります。</li>
+      <li>④で印刷します。問題のあとに答えのページがつきます。配る時は、答えが裏に出ないように片面で印刷してください。</li>
+    </ol>
+    <h3>マスの数の目安(A4に印刷したとき)</h3>
+    <table>
+      <tr><th>種類とマス</th><th>道の幅</th><th>向いている使い方(めやす)</th></tr>
+      <tr><td>四角い迷路 8マス</td><td>約2.2cm</td><td>4〜5歳ごろから。指やクレヨンで</td></tr>
+      <tr><td>四角い迷路 15マス</td><td>約1.2cm</td><td>小学校の低学年ごろから。太いペンや鉛筆で</td></tr>
+      <tr><td>四角い迷路 28マス</td><td>約6mm</td><td>もっと大きい子や大人に。鉛筆でじっくり</td></tr>
+      <tr><td>ぬると絵が出る迷路 20マス</td><td>約9mm</td><td>はじめてぬる時に。色鉛筆で</td></tr>
+      <tr><td>ぬると絵が出る迷路 40マス</td><td>約5mm</td><td>絵がなめらかに出ます。細めのペンで</td></tr>
+    </table>
+    <p class="fine">四角い迷路は「縦長」の時の幅です。細かい道が見えにくい人には、マスを少なくしてください。</p>
+    <h3>よくある疑問</h3>
+    <ul>
+      <li><strong>必ず解ける?</strong> どの迷路も、入口から出口までの道は1本だけです(行き止まりに入ったら戻ります)。</li>
+      <li><strong>「ぬると絵が出る迷路」(塗り絵迷路)の遊び方は?</strong> 入口から出口までの正しい道を、鉛筆や色鉛筆でぬりつぶします。全部ぬると、絵が浮かび上がります。行き止まりの道はぬりません。</li>
+      <li><strong>園や学校、施設で配ってもいい?</strong> 作ったプリントは、授業・行事・施設のレクリエーションなどで自由に印刷して配れます。</li>
+      <li><strong>作った迷路を売ってもいい?</strong> プリントや本にして売っても大丈夫です。無料版のプリントには、下に小さくツール名が入ります。使う絵や文字の権利は、ご自分で確かめてください。このツール自体を配ったり売ったりすることは、ご遠慮ください。</li>
+    </ul>
+  </section>
+
+</main>
+
+<!--ANSHIN_START-->
+<section class="anshin" id="anshin" aria-labelledby="anshin-title">
+  <h2 id="anshin-title">データの扱いについて</h2>
+  <p>このページには、入力した内容を受け取る仕組みがありません。入力した文字や数字は、あなたのスマホやパソコンの中だけで処理されます。</p>
+  <ul>
+    <li>会員登録・ログイン・メールアドレスの入力はありません。</li>
+    <li>自分で確かめたい方へ: ページを開いたあと機内モードにしても、そのまま使えます。</li>
+  </ul>
+  <details>
+    <summary>もっとくわしく(保存・アクセス解析・公開について)</summary>
+    <ul>
+      <li>保存されるデータは、この端末のこのブラウザの中にだけ残ります(localStorage・sessionStorage)。共用のパソコンでは使い終わったら消してください。</li>
+      <li>アクセス解析(Google Analytics)のため、見たページのURL・参照元・端末やブラウザの種類・おおよその地域(IPアドレスから推定)・Cookieの識別子・BOOTHへのリンクのクリック・どのボタンを押したか(回数や選んだ設定を含む)がGoogleに送られます。目的は利用状況の把握です。入力した文字や画像は送りません。(<a href="https://policies.google.com/technologies/partner-sites?hl=ja" target="_blank" rel="noopener">Googleによるデータの使用</a>/<a href="https://tools.google.com/dlpage/gaoptout?hl=ja" target="_blank" rel="noopener">計測を止めるアドオン</a>。止めてもツールはそのまま使えます)</li>
+      <li>印刷する前に、画面の見本で道の幅と答えを確かめてください。</li>
+      <li>処理の中身はすべて公開しています(詳しい方向け: <a href="https://github.com/uuhai0625/meiro-print" target="_blank" rel="noopener">GitHub</a>)。</li>
+    </ul>
+  </details>
+  <p class="anshin-meta">作っている人: ウーハイ(個人開発)/不具合・ご質問は<a href="https://x.com/uuhai0625" target="_blank" rel="noopener">X(@uuhai0625)</a>へ/<a href="https://uuhai0625.github.io/" target="_blank" rel="noopener">ほかのツール</a>/この説明の更新日: 2026-12-23</p>
+</section>
+<!--ANSHIN_END-->
+
+<footer>
+  <p id="privacyNote">本ツールはブラウザの中で動作し、入れた文字や画像はどこにも送信されません。</p>
+  <p><a href="https://uuhai0625.booth.pm/" target="_blank" rel="noopener">他のツールも見る(BOOTHショップ)</a></p>
+  <p>不具合・ご要望は X <a href="https://x.com/uuhai0625" target="_blank" rel="noopener">@uuhai0625</a> まで。</p>
+  <p class="related-tools no-print">関連する無料ツール: <a href="https://uuhai0625.github.io/word-search-maker/" target="_blank" rel="noopener">ワードサーチメーカー</a> ・ <a href="https://uuhai0625.github.io/#free-tools">ツール一覧</a></p>
+</footer>
+
+<div id="printArea"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  var EDITION = "free"; // "full" で買い切り完全版
+
+  function track(name, params) {
+    if (!window.dataLayer) return;
+    (function () { window.dataLayer.push(arguments); })("event", name, params || {});
+  }
+  var $ = function (id) { return document.getElementById(id); };
+  function setSt(id, msg, err) { var e = $(id); if (!e) return; e.textContent = msg; e.classList.toggle("err", !!err); }
+
+  var MAX_W = 30, MAX_R = 40, CREDIT = true;
+  
+
+  // ===== 迷路を作る(画面に触らない処理) =====
+  /*MAZE_START*/
+  function rng(seed) { var a = seed >>> 0; return function () { a = (a + 0x6D2B79F5) >>> 0; var t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  function near(i, w, h) { var x = i % w, o = []; if (i >= w) o.push(i - w); if (x < w - 1) o.push(i + 1); if (i < w * (h - 1)) o.push(i + w); if (x > 0) o.push(i - 1); return o; }
+  // つながったかたまりに番号をつける。大きい順ではなく見つけた順
+  function parts(m, w, h) {
+    var id = new Int32Array(m.length).fill(-1), list = [];
+    for (var s = 0; s < m.length; s++) {
+      if (!m[s] || id[s] >= 0) continue;
+      var st = [s], c = []; id[s] = list.length;
+      while (st.length) { var p = st.pop(); c.push(p); near(p, w, h).forEach(function (q) { if (m[q] && id[q] < 0) { id[q] = list.length; st.push(q); } }); }
+      list.push(c);
+    }
+    return { id: id, list: list };
+  }
+  // かたまりcから、ほかのかたまりまでの一番近い所をマスでつなぐ
+  function bridge(m, w, h, P, c) {
+    var from = new Int32Array(m.length).fill(-2), q = P.list[c].slice(), k = 0; q.forEach(function (i) { from[i] = -1; });
+    while (k < q.length) {
+      var p = q[k++];
+      if (m[p] && P.id[p] !== c) { for (p = from[p]; p >= 0; p = from[p]) m[p] = 1; return true; }
+      near(p, w, h).forEach(function (n) { if (from[n] === -2) { from[n] = p; q.push(n); } });
+    }
+    return false;
+  }
+  function open(g, a, b) { var i = Math.min(a, b); if (Math.abs(a - b) === 1 && g.w > 1) g.R[i] = 1; else g.D[i] = 1; }
+  // まだのマスを枝としてつなぐ。len=枝の長さの上限、pNew=いちばん新しいマスから続ける割合
+  function grow(g, seen, pool, rnd, len, pNew) {
+    pool = pool.slice();
+    while (pool.length) {
+      var k = rnd() < pNew ? pool.length - 1 : Math.floor(rnd() * pool.length), c = pool[k], n = 0, moved = false;
+      while (n < len) {
+        var o = near(c, g.w, g.h).filter(function (q) { return g.act[q] && !seen[q]; });
+        if (!o.length) break;
+        var d = o[Math.floor(rnd() * o.length)]; open(g, c, d); seen[d] = 1; pool.push(d); c = d; n++; moved = true;
+      }
+      if (!moved) { pool[k] = pool[pool.length - 1]; pool.pop(); }
+    }
+  }
+  function linked(g, i) { var o = [], w = g.w, x = i % w; if (x < w - 1 && g.R[i]) o.push(i + 1); if (x > 0 && g.R[i - 1]) o.push(i - 1); if (g.D[i]) o.push(i + w); if (i >= w && g.D[i - w]) o.push(i - w); return o; }
+  function solve(g, s, e) {
+    var from = new Int32Array(g.w * g.h).fill(-2), q = [s], k = 0; from[s] = -1;
+    while (k < q.length) { var p = q[k++]; if (p === e) break; linked(g, p).forEach(function (n) { if (from[n] === -2) { from[n] = p; q.push(n); } }); }
+    if (from[e] === -2) return [];
+    var o = []; for (var c = e; c >= 0; c = from[c]) o.push(c); return o.reverse();
+  }
+  function blank(w, h) { return { w: w, h: h, act: new Uint8Array(w * h).fill(1), R: new Uint8Array(w * h), D: new Uint8Array(w * h), path: [], s: 0, e: 0 }; }
+  // ふつうの迷路(mask=使うマス。なければ全部)
+  function plainMaze(w, h, mask, rnd) {
+    var g = blank(w, h), i;
+    if (mask) {
+      var m = mask.slice(), P = parts(m, w, h), t0 = Date.now();
+      while (P.list.length > 1) { if (Date.now() - t0 > 2000) return null; var sm = 0; P.list.forEach(function (c, k) { if (c.length < P.list[sm].length) sm = k; }); bridge(m, w, h, P, sm); P = parts(m, w, h); }
+      if (!P.list.length) return null;
+      g.act = m;
+    }
+    var on = []; for (i = 0; i < w * h; i++) if (g.act[i]) on.push(i);
+    if (on.length < 4) return null;
+    g.s = on[0]; g.e = on[on.length - 1]; // 入口は一番上の段の左、出口は一番下の段の右
+    var seen = new Uint8Array(w * h), st = on[Math.floor(rnd() * on.length)]; seen[st] = 1;
+    grow(g, seen, [st], rnd, Infinity, 0.92);
+    g.path = solve(g, g.s, g.e); return g;
+  }
+  // 1マスを2×2に割り、木のまわりを1周する道を作る(かたまりの全部のマスを1回ずつ通る)
+  function loopOf(cells, cw, rnd) {
+    var inC = {}, tree = {}, seen = {}, st = [cells[Math.floor(rnd() * cells.length)]], fw = cw * 2;
+    cells.forEach(function (c) { inC[c] = 1; tree[c] = {}; }); seen[st[0]] = 1;
+    while (st.length) {
+      var c = st[rnd() < 0.7 ? st.length - 1 : Math.floor(rnd() * st.length)], x = c % cw, o = [];
+      if (inC[c - cw]) o.push([c - cw, "u", "d"]); if (inC[c + cw]) o.push([c + cw, "d", "u"]); if (x > 0 && inC[c - 1]) o.push([c - 1, "l", "r"]); if (x < cw - 1 && inC[c + 1]) o.push([c + 1, "r", "l"]);
+      o = o.filter(function (a) { return !seen[a[0]]; });
+      if (!o.length) { st.splice(st.indexOf(c), 1); continue; }
+      var p = o[Math.floor(rnd() * o.length)]; tree[c][p[1]] = 1; tree[p[0]][p[2]] = 1; seen[p[0]] = 1; st.push(p[0]);
+    }
+    var nb = {}; function j(a, b) { (nb[a] = nb[a] || []).push(b); (nb[b] = nb[b] || []).push(a); }
+    cells.forEach(function (c) {
+      var t = Math.floor(c / cw) * 2 * fw + (c % cw) * 2, r = t + 1, b = t + fw, br = b + 1, T = tree[c];
+      if (!T.u) j(t, r); if (!T.d) j(b, br); if (!T.l) j(t, b); if (!T.r) j(r, br);
+      if (T.r) { j(r, r + 1); j(br, br + 1); } if (T.d) { j(b, b + fw); j(br, br + fw); }
+    });
+    var s = Math.floor(cells[0] / cw) * 2 * fw + (cells[0] % cw) * 2, out = [s], prev = s, cur = nb[s][0];
+    while (cur !== s) { out.push(cur); var nx = nb[cur][0] === prev ? nb[cur][1] : nb[cur][0]; prev = cur; cur = nx; }
+    return out;
+  }
+  // 正しい道をぬると絵が出る迷路。mask=粗いマス(cw×ch)の絵
+  function revealMaze(cw, ch, mask, rnd) {
+    var m = new Uint8Array(cw * ch), i, x, y, w = cw * 2, h = ch * 2;
+    for (y = 1; y < ch - 1; y++) for (x = 1; x < cw - 1; x++) m[y * cw + x] = mask[y * cw + x] ? 1 : 0;
+    function fixDiag() { // ななめだけで接する所をうめる
+      for (var again = true; again;) { again = false; for (var y = 0; y < ch - 1; y++) for (var x = 0; x < cw - 1; x++) { var a = y * cw + x, b = a + 1, c = a + cw, d = c + 1; if (m[a] && m[d] && !m[b] && !m[c]) { m[b] = 1; again = true; } else if (!m[a] && !m[d] && m[b] && m[c]) { m[a] = 1; again = true; } } }
+    }
+    for (var tries = 0, t0 = Date.now(); tries < 60 && Date.now() - t0 < 2000; tries++) {
+      fixDiag();
+      var P = parts(m, cw, ch); if (!P.list.length) return null;
+      var r = thread(P); if (r.ok) return r.ok;
+      if (P.list.length === 1 || !bridge(m, cw, ch, P, r.bad)) return null;
+    }
+    return null;
+    function thread(P) {
+      var n = P.list.length, owner = new Int32Array(w * h).fill(-1), used = new Uint8Array(w * h), loops = [], pos = new Int32Array(w * h), left = n, done = [], path = [];
+      P.list.forEach(function (c, k) { var L = loopOf(c, cw, rnd); loops.push(L); L.forEach(function (f, q) { owner[f] = k; pos[f] = q; }); });
+      // srcから、あいているマスだけを通って行ける所を調べる
+      function flood(src) {
+        var from = new Int32Array(w * h).fill(-2), q = [], hits = [], bot = [], k = 0;
+        src.forEach(function (s) { if (from[s] === -2) { from[s] = -1; q.push(s); } });
+        while (k < q.length) {
+          var p = q[k++]; if (owner[p] < 0 && p >= w * (h - 1)) bot.push(p);
+          near(p, w, h).forEach(function (t) { if (from[t] !== -2 || used[t]) return; if (owner[t] >= 0) { if (!done[owner[t]]) { from[t] = p; hits.push(t); } return; } from[t] = p; q.push(t); });
+        }
+        return { from: from, hits: hits, bot: bot };
+      }
+      function back(F, t) { var o = []; for (var p = t; p >= 0; p = F.from[p]) o.push(p); return o.reverse(); }
+      var top = []; for (var x0 = 0; x0 < w; x0++) top.push(x0);
+      var F = flood(top), first = true;
+      while (left) {
+        if (Date.now() - t0 > 2000) return { bad: 0 };
+        if (!F.hits.length) { for (var b = 0; done[b]; b++); return { bad: b }; }
+        var seenC = {}, hit = false;
+        for (var a = 0; a < F.hits.length && !hit; a++) {
+          var t = F.hits[a], k = owner[t]; seenC[k] = (seenC[k] || 0) + 1; if (seenC[k] > 40) continue;
+          var way = back(F, t), L = loops[k], N = L.length, at = pos[t];
+          if (!first) way.shift(); // 前のかたまりの出口は、もう道に入っている
+          way.forEach(function (c) { used[c] = 1; }); done[k] = true;
+          for (var dir = 1; dir >= -1 && !hit; dir -= 2) {
+            var ex = L[(at - dir + N) % N], F2 = flood([ex]);
+            var need = left - 1, reach = {}; F2.hits.forEach(function (c) { reach[owner[c]] = 1; });
+            if (F2.bot.length && (!need || Object.keys(reach).length === need)) {
+              for (var c2 = 0; c2 < way.length; c2++) path.push(way[c2]);
+              for (var s = 1; s < N; s++) path.push(L[(at + dir * s + N * 2) % N]);
+              L.forEach(function (c) { used[c] = 1; }); F = F2; hit = true; left--; first = false;
+            }
+          }
+          if (!hit) { way.forEach(function (c) { used[c] = 0; }); done[k] = false; }
+        }
+        if (!hit) return { bad: owner[F.hits[0]] };
+      }
+      var end = F.bot[0], tail = back(F, end); tail.shift(); path = path.concat(tail);
+      var g = blank(w, h), seen = new Uint8Array(w * h);
+      path.forEach(function (c, q) { seen[c] = 1; if (q) open(g, path[q - 1], c); });
+      g.s = path[0]; g.e = path[path.length - 1]; g.path = path;
+      grow(g, seen, path, rnd, 28, 0);
+      return { ok: g };
+    }
+  }
+  /*MAZE_END*/
+
+  // ===== 絵・形をマスにする =====
+  function pathOf(x, f) { x.beginPath(); f(); x.closePath(); x.fill(); }
+  // 100×100の中に描く。holes=目などの抜き(絵が出る迷路だけ)
+  function figure(x, name, holes) {
+    function el(a, b, r, s, rot) { x.beginPath(); x.ellipse(a, b, r, s, rot || 0, 0, 7); x.fill(); }
+    function poly(p) { x.beginPath(); for (var i = 0; i < p.length; i += 2) if (i) x.lineTo(p[i], p[i + 1]); else x.moveTo(p[0], p[1]); x.closePath(); x.fill(); }
+    function cut(f) { if (!holes) return; x.globalCompositeOperation = "destination-out"; f(); x.globalCompositeOperation = "source-over"; }
+    if (name === "circle") el(50, 50, 48, 48);
+    else if (name === "heart") { x.beginPath(); x.moveTo(50, 95); x.bezierCurveTo(-28, 45, 8, -14, 50, 22); x.bezierCurveTo(92, -14, 128, 45, 50, 95); x.fill(); }
+    else if (name === "cat") { poly([10, 55, 12, 3, 45, 25]); poly([90, 55, 88, 3, 55, 25]); el(50, 58, 44, 38); cut(function () { el(32, 52, 6, 9); el(68, 52, 6, 9); poly([43, 67, 57, 67, 50, 76]); }); }
+    
+  }
+  // 絵を描いたキャンバスを、w×hのマスにする(マスの半分以上が黒なら使う)
+  var SS = 8;
+  function toMask(w, h, pad, draw) {
+    var c = document.createElement("canvas"); c.width = w * SS; c.height = h * SS; var x = c.getContext("2d");
+    x.save(); x.translate(pad * SS, pad * SS); draw(x, (w - pad * 2) * SS, (h - pad * 2) * SS); x.restore();
+    var d = x.getImageData(0, 0, c.width, c.height).data, m = new Uint8Array(w * h);
+    for (var i = 0; i < h; i++) for (var j = 0; j < w; j++) { var n = 0; for (var a = 0; a < SS; a++) for (var b = 0; b < SS; b++) if (d[((i * SS + a) * c.width + j * SS + b) * 4 + 3] > 127) n++; if (n * 2 >= SS * SS) m[i * w + j] = 1; }
+    c.width = c.height = 0; return m;
+  }
+  
+  // 今の設定から、絵のマスを作る。{w,h,m} か {err}
+  function maskFor(kind, W) {
+    var fig = $("inFig").value, w = kind === "reveal" ? Math.round(W / 2) : W, pad = kind === "reveal" ? (w > 24 ? 2 : 1) : 0, maxH = Math.floor(w * 1.28), h;
+    
+    h = w; return { w: w, h: h, m: toMask(w, h, pad, function (x, cw, ch) { x.scale(cw / 100, ch / 100); figure(x, fig, kind === "reveal"); }) };
+  }
+  function kindNow() { return document.querySelector("input[name=kind]:checked").value; }
+  function make(seed) {
+    var kind = kindNow(), W = +$("inW").value, rnd = rng(seed), g;
+    if (kind === "rect") g = plainMaze(W, $("inRatio").value === "sq" ? W : Math.round(W * 1.28), null, rnd);
+    else {
+      var q = maskFor(kind, W); if (q.err) return q;
+      g = kind === "shape" ? plainMaze(q.w, q.h, q.m, rnd) : revealMaze(q.w, q.h, q.m, rnd);
+    }
+    if (!g || !g.path.length) return { err: own() ? "この絵や文字は細かすぎて、迷路を作れませんでした。もっと単純な絵や、画数の少ない字に変えてください。" : "この設定では迷路を作れませんでした。マスの数を変えてください。" };
+    g.kind = kind; return g;
+  }
+
+  // ===== 描く =====
+  var PW = 1940, PH = 2750; // A4の印刷できる範囲(194×275mm、1mm=10)
+  var FONT = "'Hiragino Maru Gothic ProN','BIZ UDPGothic','Yu Gothic','Meiryo',sans-serif";
+  var LV = { rect: [8, 15, 28], shape: [12, 18, 28], reveal: [20, 30, 40] };
+  function own() { return $("inFig").value === "text" || $("inFig").value === "image"; }
+  function startW(k) { return k !== "rect" && own() ? (k === "reveal" ? 80 : 40) : LV[k][1]; }
+  function chars(t) { return window.Intl && Intl.Segmenter ? Array.from(new Intl.Segmenter("ja").segment(t), function (q) { return q.segment; }) : Array.from(t); }
+  function short(id, n) { return chars($(id).value.trim()).slice(0, n).join(""); }
+  function drawMaze(x, g, X, Y, cs, ans, labels) {
+    var w = g.w, h = g.h, i, r, c;
+    if (ans) {
+      x.fillStyle = "#f2a0a0"; x.strokeStyle = "#d62f2f";
+      if (g.kind === "reveal") g.path.forEach(function (p) { x.fillRect(X + (p % w) * cs - .5, Y + Math.floor(p / w) * cs - .5, cs + 1, cs + 1); });
+      else { x.lineWidth = Math.max(3, cs * .22); x.lineCap = x.lineJoin = "round"; x.beginPath(); x.moveTo(X + (g.s % w + .5) * cs, Y + Math.floor(g.s / w) * cs - cs * .2); g.path.forEach(function (p) { x.lineTo(X + (p % w + .5) * cs, Y + (Math.floor(p / w) + .5) * cs); }); x.lineTo(X + (g.e % w + .5) * cs, Y + (Math.floor(g.e / w) + 1.2) * cs); x.stroke(); }
+    }
+    x.strokeStyle = "#1c1c1c"; x.lineWidth = Math.max(2, Math.min(9, cs * .13)); x.lineCap = "square"; x.beginPath();
+    function on(r, c) { return r >= 0 && c >= 0 && r < h && c < w && g.act[r * w + c]; }
+    for (r = 0; r <= h; r++) for (c = 0; c < w; c++) { // 横の壁
+      var a = on(r - 1, c), b = on(r, c); if (!a && !b) continue;
+      if (a && b && g.D[(r - 1) * w + c]) continue;
+      if (b && !a && r * w + c === g.s) continue; if (a && !b && (r - 1) * w + c === g.e) continue;
+      x.moveTo(X + c * cs, Y + r * cs); x.lineTo(X + (c + 1) * cs, Y + r * cs);
+    }
+    for (r = 0; r < h; r++) for (c = 0; c <= w; c++) { // 縦の壁
+      var l = on(r, c - 1), k = on(r, c); if (!l && !k) continue; if (l && k && g.R[r * w + c - 1]) continue;
+      x.moveTo(X + c * cs, Y + r * cs); x.lineTo(X + c * cs, Y + (r + 1) * cs);
+    }
+    x.stroke();
+    if (!labels) return;
+    // 入口と出口の矢印と文字
+    [[g.s, short("inS", 6), 0], [g.e, short("inG", 6), 1]].forEach(function (q) {
+      var cx = X + (q[0] % w + .5) * cs, y0 = Y + (Math.floor(q[0] / w) + q[2]) * cs, t = labels * .34, ty = q[2] ? y0 + labels * .16 : y0 - labels * .16 - t;
+      x.fillStyle = "#d62f2f"; x.beginPath(); x.moveTo(cx - t * .6, ty); x.lineTo(cx + t * .6, ty); x.lineTo(cx, ty + t); x.closePath(); x.fill();
+      x.fillStyle = "#1c1c1c"; x.font = "700 " + Math.round(labels * .42) + "px " + FONT; x.textBaseline = "middle"; x.textAlign = "center";
+      var half = x.measureText(q[1]).width / 2; x.fillText(q[1], Math.max(X + Math.min(half, w * cs / 2), Math.min(X + w * cs - Math.min(half, w * cs / 2), cx)), q[2] ? ty + t + labels * .3 : ty - labels * .28);
+    });
+  }
+  function sheet(land) { var c = document.createElement("canvas"), PW = land ? 2750 : 1940, PH = land ? 1940 : 2750; c.width = PW; c.height = PH; var x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, PW, PH); if (CREDIT) { x.fillStyle = "#666"; x.font = "400 28px sans-serif"; x.textAlign = "right"; x.textBaseline = "bottom"; x.fillText("迷路プリントメーカー(無料版) uuhai0625.github.io/meiro-print/", PW - 10, PH - 8); } return c; }
+  function fit(g, w, h) { return Math.min(w / g.w, h / g.h); }
+  var LAB = 145;
+  function room(land) { return land ? [2710, 1940 - 204 - LAB * 2 - 80] : [1900, 2750 - 204 - LAB * 2 - 80]; }
+  function turned(g) { return fit(g, room(1)[0], room(1)[1]) > fit(g, room(0)[0], room(0)[1]); } // 横長の迷路は用紙を横に使う
+  function mm(g) { var r = room(turned(g)); return Math.round(fit(g, r[0], r[1])) / 10; }
+  // 印刷する時は、横のページを縦の用紙に合わせて回す
+  function upright(c) { if (c.width < c.height) return c; var o = document.createElement("canvas"); o.width = c.height; o.height = c.width; var x = o.getContext("2d"); x.translate(o.width, 0); x.rotate(Math.PI / 2); x.drawImage(c, 0, 0); c.width = c.height = 0; return o; }
+  function page(g, ans, no) {
+    var land = turned(g), c = sheet(land), PW = c.width, PH = c.height, x = c.getContext("2d"), t = short("inTitle", 20), y = 20, lab = LAB;
+    x.fillStyle = "#1c1c1c"; x.textBaseline = "top"; x.textAlign = "left"; x.font = "700 78px " + FONT;
+    var head = (t || "") + (no ? (t ? " " : "") + no : "") + (ans ? (t || no ? " " : "") + "こたえ" : "");
+    x.fillText(head, 20, y, $("inName").checked && !ans ? 1050 : PW - 40);
+    if ($("inName").checked && !ans) { x.font = "400 44px " + FONT; x.fillText("なまえ", PW - 810, y + 34); x.fillRect(PW - 660, y + 88, 640, 4); }
+    y += head || ($("inName").checked && !ans) ? 120 : 0;
+    var how = g.kind === "reveal" && !ans ? short("inHow", 40) : ""; if (how) { x.font = "700 50px " + FONT; x.fillText(how, 20, y, PW - 40); y += 84; }
+    var W0 = PW - 40, H0 = PH - y - lab * 2 - 60, cs = fit(g, W0, H0), X = (PW - g.w * cs) / 2, Y = y + lab + Math.max(0, (H0 - g.h * cs) * .3);
+    drawMaze(x, g, X, Y, cs, ans, lab); return c;
+  }
+  function answers(list, from) { // 答え4問を1ページに
+    var c = sheet(), x = c.getContext("2d");
+    list.forEach(function (g, i) {
+      var X0 = 20 + (i % 2) * 970, Y0 = 20 + Math.floor(i / 2) * 1340, cs = fit(g, 900, 1180);
+      x.fillStyle = "#1c1c1c"; x.font = "700 52px " + FONT; x.textAlign = "left"; x.textBaseline = "top"; x.fillText("こたえ " + (from + i + 1), X0, Y0);
+      drawMaze(x, g, X0 + (900 - g.w * cs) / 2, Y0 + 90, cs, true, 0);
+    });
+    return c;
+  }
+
+  // ===== 画面 =====
+  var seed = (Date.now() ^ (Math.random() * 1e9)) >>> 0, cur = null, busy = false;
+  function sync() {
+    var k = kindNow(), rev = k === "reveal", s = $("inW");
+    document.querySelectorAll("#kindSeg label").forEach(function (l) { l.classList.toggle("on", l.querySelector("input").checked); });
+    $("ratioF").classList.toggle("hidden", k !== "rect"); $("figF").classList.toggle("hidden", k === "rect");
+    if ($("textF")) { $("textF").classList.toggle("hidden", k === "rect" || $("inFig").value !== "text"); $("imageF").classList.toggle("hidden", k === "rect" || $("inFig").value !== "image"); $("thVal").textContent = $("inTh").value; }
+    s.min = rev ? 20 : k === "shape" ? 10 : 6; s.max = rev ? MAX_R : MAX_W; s.step = rev ? 2 : 1;
+    $("wVal").textContent = s.value + "マス"; s.setAttribute("aria-valuetext", s.value + "マス");
+    $("wHint").textContent = "多いほどむずかしくなります" + (cur && !cur.err ? "。道の幅は約" + mm(cur) + "mm(A4)" + (mm(cur) < 4 ? "・細いペン向き" : "") : "") + (EDITION === "full" ? "" : "。買い切り版は" + (rev ? 100 : 80) + "マスまで");
+    $("lvRow").classList.toggle("hidden", k !== "rect" && own()); $("howF").classList.toggle("hidden", !rev);
+    $("kindNote").textContent = rev ? "入口から出口までの正しい道をぬりつぶすと、絵が浮かび上がります。" : k === "shape" ? "選んだ形の中が、迷路になります。" : "いちばんふつうの迷路です。";
+    var n = $("inN") ? count() : 1, a = $("inAns") ? +$("inAns").value : 1;
+    $("printNote").textContent = "問題" + n + "ページ" + (a ? "+答え" + Math.ceil(n / a) + "ページ" : "") + "。用紙はA4縦です" + (cur && !cur.err && turned(cur) ? "(横長の迷路なので、紙を横にして使います)" : "") + "。" + (n > 1 ? "画像で保存できるのは、見本の1枚だけです。" : "") + (a ? "両面印刷だと答えが裏に出ることがあります。" : "");
+  }
+  function count() { var v = Math.round(+$("inN").value); return v ? Math.max(1, Math.min(30, v)) : 1; }
+  function drawPreview() {
+    var cv = $("cv"), x = cv.getContext("2d"); if (cur.err) { cv.width = 970; cv.height = 1375; } x.fillStyle = "#fff"; x.fillRect(0, 0, cv.width, cv.height);
+    if (cur.err) { x.fillStyle = "#525a6e"; x.font = "700 32px sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText("設定を変えると、ここに迷路が出ます", cv.width / 2, 300); return; }
+    var p = page(cur, $("inShow").checked, 0); cv.width = p.width / 2; cv.height = p.height / 2; x.imageSmoothingQuality = "high"; x.drawImage(p, 0, 0, cv.width, cv.height); p.width = p.height = 0;
+  }
+  function render(remake) {
+    if (remake !== false) cur = make(seed);
+    sync(); drawPreview();
+    $("sum").classList.toggle("err", !!cur.err);
+    if ($("imgSt") && picture && $("inFig").value === "image" && kindNow() !== "rect") setSt("imgSt", cur.err || "読み込みました。", !!cur.err);
+    $("sum").textContent = cur.err ? cur.err : "横" + cur.w + "×縦" + cur.h + "マス・正しい道は" + cur.path.length.toLocaleString() + "マス";
+    ["printBtn", "pngBtn", "ansBtn"].forEach(function (id) { $(id).disabled = busy || !!cur.err; });
+  }
+  var wasOwn = false, timer; function later(remake) { sync(); clearTimeout(timer); var r = later.r = later.r || remake !== false; timer = setTimeout(function () { timer = 0; later.r = false; render(r); }, 150); }
+
+  document.querySelectorAll("input[name=kind]").forEach(function (e) { e.addEventListener("change", function () { sync(); $("inW").value = startW(this.value); render(); }); });
+  ["inRatio", "inFig"].forEach(function (id) { $(id).addEventListener("change", function () { if (id === "inFig" && own() !== wasOwn) { wasOwn = own(); sync(); $("inW").value = startW(kindNow()); } render(); }); });
+  $("inW").addEventListener("input", function () { later(); });
+  document.querySelectorAll("#lvRow button").forEach(function (b) { b.addEventListener("click", function () { $("inW").value = LV[kindNow()][+this.dataset.l]; render(); }); });
+  $("newBtn").addEventListener("click", function () { seed = (Math.random() * 4294967296) >>> 0; render(); track("maze_new", { kind: kindNow() }); });
+  ["inTitle", "inS", "inG", "inHow"].forEach(function (id) { $(id).addEventListener("input", function () { later(false); }); });
+  ["inName", "inShow"].forEach(function (id) { $(id).addEventListener("change", function () { render(false); }); });
+  
+
+  // ===== 保存・印刷 =====
+  function toBlob(c) { return new Promise(function (res, rej) { c.toBlob(function (b) { c.width = c.height = 0; if (b) res(b); else rej(new Error("blob")); }, "image/png"); }); }
+  function save(ans) {
+    toBlob(page(cur, ans, 0)).then(function (b) {
+      var a = document.createElement("a"), u = URL.createObjectURL(b); a.href = u; a.download = "迷路_" + (ans ? "答え" : "問題") + ".png"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 10000);
+      setSt("outSt", (ans ? "答え" : "問題") + "の画像を保存しました。"); track("maze_png", { kind: cur.kind, w: cur.w });
+    }, function () { setSt("outSt", "画像を作れませんでした。", true); });
+  }
+  $("pngBtn").addEventListener("click", function () { save(false); });
+  $("ansBtn").addEventListener("click", function () { save(true); });
+  var urls = [];
+  function clearPrint() { $("printArea").textContent = ""; urls.forEach(function (u) { URL.revokeObjectURL(u); }); urls = []; document.body.classList.remove("printing"); }
+  window.addEventListener("afterprint", function () { setTimeout(function () { if (!busy) clearPrint(); }, 500); });
+  function lock(on) { busy = on; ["img-card", "set-card", "edit-card"].forEach(function (id) { $(id).inert = on; }); ["inN", "inAns", "printBtn", "pngBtn", "ansBtn"].forEach(function (id) { if ($(id)) $(id).disabled = on || (!!cur.err && /Btn$/.test(id)); }); }
+  $("printBtn").addEventListener("click", function () {
+    if (timer) { clearTimeout(timer); timer = 0; later.r = false; render(); }
+    if (busy || cur.err) return;
+    var n = $("inN") ? count() : 1, per = $("inAns") ? +$("inAns").value : 1, L = [cur], jobs = [];
+    function maze(i) { for (var t = 0; !L[i] && t < 5; t++) { var g = make((seed + i * 7919 + t * 104729) >>> 0); if (!g.err) L[i] = g; } return L[i]; }
+    for (var i = 0; i < n; i++) jobs.push((function (i) { return function () { return page(maze(i), false, n > 1 ? i + 1 : 0); }; })(i));
+    if (per) for (var j = 0; j < n; j += per) jobs.push((function (j) { return function () { return per === 1 ? page(L[j], true, n > 1 ? j + 1 : 0) : answers(L.slice(j, j + per), j); }; })(j));
+    clearPrint(); lock(true); var chain = Promise.resolve();
+    jobs.forEach(function (f, i) {
+      chain = chain.then(function () { setSt("outSt", "印刷用のページを作っています…(" + (i + 1) + "/" + jobs.length + ")"); return new Promise(function (r) { setTimeout(r, 0); }); })
+        .then(function () { return toBlob(upright(f())); })
+        .then(function (b) { return new Promise(function (res, rej) { var u = URL.createObjectURL(b), im = new Image(); urls.push(u); im.alt = "印刷ページ" + (i + 1); im.onload = res; im.onerror = rej; im.src = u; $("printArea").appendChild(im); }); });
+    });
+    chain.then(function () { lock(false); document.body.classList.add("printing"); setSt("outSt", "印刷の画面を開きました(" + jobs.length + "ページ)。用紙はA4縦です。"); track("maze_print", { kind: cur.kind, w: cur.w, pages: jobs.length }); $("printBtn").focus(); window.print(); })
+      .catch(function () { lock(false); clearPrint(); setSt("outSt", "印刷用のページを作れませんでした。枚数を減らしてください。", true); });
+  });
+
+  if (EDITION === "full") {
+    $("pro-section").classList.add("hidden");
+  }
+  if (EDITION !== "full") {
+    $("ba").innerHTML = '<figure><img src="before.png" width="680" height="560" loading="lazy" alt="買い切り版で作った、おめでとうの文字がかくれている迷路の問題"><figcaption>ぬる前</figcaption></figure><figure><img src="after.png" width="680" height="560" loading="lazy" alt="正しい道をぬって、おめでとうの文字が出た迷路"><figcaption>正しい道をぬった後</figcaption></figure>';
+    $("figF").insertAdjacentHTML("afterend", '<p class="fine" id="figPro">名前などの文字や、自分の画像が出る迷路は<a href="#pro-section">買い切り版</a>で作れます。</p>');
+    $("privacyNote").innerHTML = '入れた文字はどこにも送信されません(このブラウザの中で処理します)。このページではアクセス解析(Google Analytics)を使っていて、見たページ・押したボタン・買い切り版の案内の表示・迷路の種類・マスの数などがGoogleに送られます。<a href="https://policies.google.com/technologies/partner-sites?hl=ja" target="_blank" rel="noopener">Googleによるデータの使用について</a>';
+  }
+
+  sync(); render();
+})();
+</script>
+<!--UPSELL_JS_START-->
+<script>
+(function () {
+  "use strict";
+  var q = new URLSearchParams(location.search);
+  if (q.get("obs") === "1" || document.documentElement.classList.contains("obs")) return;
+  // 小さな案内(トースト)は、買い切り版がパソコン向けなので、マウス操作の広い画面でだけ出す
+  var pc = !!(window.matchMedia && matchMedia("(pointer:fine) and (min-width:720px)").matches);
+  var buy = document.getElementById("buyLink");
+  var pro = document.getElementById("pro-section");
+  if (!buy || !pro) return;
+  var FEATS = [], CALM = false;
+  var path = location.pathname.replace(/index\.html$/, "");
+  var KEY_CLOSED = "upsell_closed_until:" + path, KEY_SHOWN = "upsell_shown:" + path;
+  function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+  function sess(k, v) { try { if (v === undefined) return sessionStorage.getItem(k); sessionStorage.setItem(k, v); } catch (e) { return null; } }
+  function gtagEv(name, p) { if (!window.dataLayer) return; (function () { window.dataLayer.push(arguments); })("event", name, p || {}); }
+
+  var shown = false;
+  function blocked() {
+    if (shown || sess(KEY_SHOWN) === "1") return true;
+    var until = Number(store(KEY_CLOSED) || 0);
+    return until && Date.now() < until;
+  }
+  function feats() {
+    if (FEATS.length) return FEATS;
+    var out = [];
+    var lis = pro.querySelectorAll(".feat-list li");
+    for (var i = 0; i < lis.length && out.length < 3; i++) {
+      var all = lis[i].textContent.replace(/\s+/g, " ").trim();
+      if (/スマホ|HTMLファイル|パソコンで使う/.test(all)) continue;
+      var st = lis[i].querySelectorAll("strong");
+      var t = st.length === 1 ? st[0].textContent : all.split(/[::。]/)[0];
+      t = t.replace(/[((][^()()]*[))]/g, "").replace(/\s+/g, " ").trim();
+      if (t.length > 40) t = t.slice(0, 39) + "…";
+      if (t) out.push(t);
+    }
+    return out;
+  }
+  // 「〜してください」「できません」など、失敗の表示が出ていたら案内しない
+  function failed() {
+    var els = document.querySelectorAll('[role="status"], [role="alert"], [aria-live]');
+    for (var i = 0; i < els.length; i++) {
+      if (pro.contains(els[i]) || !els[i].offsetParent) continue;
+      var tx = els[i].textContent;
+      // 「保存しました。…ください」のような成功の案内は失敗に数えない(2026-12-02、成功時に案内が出ていなかった。12/17に「開きました」「読み込みました」も成功に、「作れませんでした」を失敗にした)
+      if (/できません|ませんでした|失敗|エラー/.test(tx) || (/ください|ありません/.test(tx) && !/ました|完了/.test(tx))) return true;
+    }
+    return false;
+  }
+  function proVisible() {
+    var r = pro.getBoundingClientRect();
+    return r.top < innerHeight * 0.8 && r.bottom > 0; // 下に少しかかるだけなら「見えていない」とみなす(2026-12-17)
+  }
+  function show(trigger) {
+    if (!pc || blocked() || (trigger === "action" && failed()) || proVisible()) return;
+    var list = feats();
+    if (!list.length) return;
+    shown = true;
+    sess(KEY_SHOWN, "1");
+    var box = document.createElement("aside");
+    box.className = "upsell-toast" + (CALM ? " upsell-calm" : "");
+    box.setAttribute("aria-label", "買い切り版のご案内");
+    box.setAttribute("aria-live", "polite");
+    document.body.appendChild(box);
+    var p = document.createElement("p");
+    p.textContent = trigger === "limit" && CALM ? "件数が多いときは、パソコン用の買い切り版(¥300・税込)で続けられます:"
+      : trigger === "limit"
+      ? "この先は買い切り版の機能です。パソコン用の買い切り版(¥300・税込)なら:"
+      : CALM ? "件数が多いときや、香典返しの準備をまとめたいときのために、パソコン用の買い切り版(¥300・税込)もあります:" : "うまくできましたか? パソコン用の買い切り版(¥300・税込)なら、さらに:";
+    var ul = document.createElement("ul");
+    list.forEach(function (t) { var li = document.createElement("li"); li.textContent = t; ul.appendChild(li); });
+    var a = document.createElement("a");
+    a.className = "upsell-go";
+    a.id = "upsellToastLink";
+    a.href = buy.href;
+    a.target = "_blank";
+    a.rel = "noopener";
+    a.textContent = "BOOTHで見る(新しいタブ)";
+    var bg = getComputedStyle(buy).backgroundColor;
+    if (bg && !/rgba?\(0, 0, 0, 0\)|transparent/.test(bg)) a.style.background = bg;
+    var x = document.createElement("button");
+    x.type = "button";
+    x.className = "upsell-x";
+    x.setAttribute("aria-label", "この案内を閉じる");
+    x.textContent = "×";
+    function close(remember) {
+      if (box.parentNode) box.parentNode.removeChild(box);
+      document.removeEventListener("keydown", onKey);
+      if (remember) store(KEY_CLOSED, String(Date.now() + 7 * 864e5));
+    }
+    // Escはページ側の操作(選択解除など)にも使われるので、案内の中にフォーカスがある時だけ閉じる
+    function onKey(e) { if (e.key === "Escape" && box.contains(document.activeElement)) close(true); }
+    x.addEventListener("click", function () { close(true); });
+    a.addEventListener("click", function () { setTimeout(function () { close(false); }, 0); });
+    document.addEventListener("keydown", onKey);
+    setTimeout(function () {
+      var note = document.createElement("small");
+      note.className = "upsell-note";
+      note.textContent = "スマホではファイルを開けない機種があります";
+      box.appendChild(x); box.appendChild(p); box.appendChild(ul); box.appendChild(a); box.appendChild(note);
+    }, 50);
+    gtagEv("upsell_show", { trigger: trigger });
+  }
+
+  // 保存・コピー・印刷・書き出しを押した直後(結果を受け取れたタイミング)
+  var OK = /保存|コピー|印刷|書き出|ダウンロード|共有|PDF/;
+  var NG = /読み込|リセット|消|削除|このブラウザに保存|確認|イメージを見る|戻/;
+  document.addEventListener("click", function (e) {
+    var el = e.target && e.target.closest ? e.target.closest("button, a[download], input[type=button], input[type=submit]") : null;
+    if (!el || el.closest("#pro-section, .upsell-toast, #anshin")) return;
+    var label = (el.textContent || el.value || "").replace(/\s+/g, " ");
+    if (!OK.test(label) || NG.test(label)) return;
+    setTimeout(function () { show("action"); }, 1500);
+  }, true);
+
+  // 無料版の上限まわり
+  // (1) ページが出す「買い切り版」の一文に、購入欄へのリンクを足す(スマホでも)。🔒のタブは薄く表示されているので入れない
+  // (2) 案内(パソコンのみ)は、はっきりした合図のときだけ出す: 🔒のクリック・買い切り版にふれたalert・
+  //     初めて出た「〜まで/のみ/以降/入っていません」の上限の一文(計算のたびに出る誘導文や、同じ文の描き直しでは出さない)
+  var SKIP = "#pro-section, .upsell-toast, .upsell-top, #anshin, a, button, label, select, option, h1, h2, h3, .badge, header, footer, nav, textarea, pre, code, [contenteditable], svg";
+  var LIMIT = /まで|のみ|以降|入っていません/;
+  var seenText = {}, ready = false;
+  function goPro(e) {
+    if (e) e.preventDefault();
+    pro.setAttribute("tabindex", "-1");
+    pro.scrollIntoView({ behavior: "smooth", block: "start" });
+    pro.focus({ preventScroll: true });
+  }
+  function linkify(root, deep) {
+    var limitHit = false;
+    var els = root.matches("p, div, span, li") ? [root] : [];
+    if (deep) els = els.concat([].slice.call(root.querySelectorAll("p, div, span, li")));
+    els.forEach(function (el) {
+      if (el.closest(SKIP) || el.closest('[role="radio"], [role="option"], [role="tab"], [role="button"], [tabindex]:not([tabindex="-1"])') || el.querySelector("a, button, p, div, li, input, label")) return;
+      // 選択肢の「○○(買い切り版)」ではなく、文として買い切り版にふれている要素だけ
+      var own = "";
+      for (var n = el.firstChild; n; n = n.nodeType === 1 && n.className === "upsell-inline" ? null : n.nextSibling) if (n.nodeType === 3) own += n.nodeValue;
+      own = own.trim();
+      if (own.indexOf("買い切り版") < 0 || /[((]買い切り版[))]$/.test(own) || /^🔒/.test(own)) return;
+      var key = own.replace(/\d+/g, "#");
+      if (ready && !seenText[key] && LIMIT.test(own) && !el.closest(".teaser, #teaser, [id$=teaser], #tz")) limitHit = true;
+      seenText[key] = 1;
+      if (el.querySelector(".upsell-inline")) return;
+      var a = document.createElement("a");
+      a.className = "upsell-inline";
+      a.href = "#pro-section";
+      a.setAttribute("aria-label", "くわしく:買い切り版の説明へ移動");
+      a.textContent = "くわしく";
+      var ar = document.createElement("span");
+      ar.setAttribute("aria-hidden", "true");
+      ar.textContent = " ↓";
+      a.appendChild(ar);
+      a.addEventListener("click", goPro);
+      el.appendChild(document.createTextNode(" "));
+      el.appendChild(a);
+    });
+    return limitHit;
+  }
+  linkify(document.body, true);
+  setTimeout(function () { ready = true; }, 1500);
+  var topLink = document.querySelector("#upsellTop a");
+  if (topLink) topLink.addEventListener("click", goPro);
+  new MutationObserver(function (ms) {
+    // 変わったところだけを調べる(足された要素はその中も、文字の変更は親要素だけ)
+    var hit = false, done = new Set();
+    function check(t, deep) {
+      if (!t || t.nodeType !== 1 || done.has(t) || t.closest(".upsell-toast")) return;
+      done.add(t);
+      if (linkify(t, deep)) hit = true;
+    }
+    ms.forEach(function (m) {
+      if (m.type === "characterData") { check(m.target.parentNode, false); return; }
+      check(m.target, false);
+      for (var i = 0; i < m.addedNodes.length; i++) if (m.addedNodes[i].nodeType === 1) check(m.addedNodes[i], true);
+    });
+    if (hit) setTimeout(function () { show("limit"); }, 800);
+  }).observe(document.body, { childList: true, subtree: true, characterData: true });
+  document.addEventListener("click", function (e) {
+    var el = e.target && e.target.closest ? e.target.closest("button, div, span, li") : null;
+    var first = el && el.firstChild && el.firstChild.nodeType === 3 ? el.firstChild.nodeValue : "";
+    if (!/^\s*🔒/.test(first) || e.target.closest("#pro-section")) return;
+    if (pc) setTimeout(function () { show("limit"); }, 300); else goPro();
+  }, true);
+  var origAlert = window.alert;
+  window.alert = function (msg) {
+    var r = origAlert.apply(window, arguments);
+    if (/買い切り版/.test(String(msg))) setTimeout(function () { show("limit"); }, 300);
+    return r;
+  };
+})();
+</script>
+<!--UPSELL_JS_END-->
+</body>
+</html>
